@@ -76,11 +76,12 @@ const expP=()=>dl(new Blob([JSON.stringify(P)],{type:'application/json'}),'progr
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv,.json';i.onchange=()=>readFile(i.files[0]);i.click()}
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();readFile(e.dataTransfer.files[0])});
 // ---------- home
-function head(){return`<div class="hd"><span>🦉 Bunpo Quest</span><span>🔥${P.streak} · ⚡${P.xp}</span></div>`}
+const MC='mascot.png';const mc=h=>`<img src="${MC}" alt="" style="height:${h}px;width:auto;vertical-align:middle">`;
+function head(){return`<div class="hd"><span>${mc(30)} Bunpo Quest</span><span>🔥${P.streak} · ⚡${P.xp}</span></div>`}
 function delImp(){modal(`<h2>Supprimer l’import ?</h2><p>${items.length} points sont actuellement importés.</p><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.cur=0;save();closeM();home()">Supprimer les points (garder XP et série)</button><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.crowns={};P.names={};P.xp=0;P.streak=0;P.cur=0;P.last='';save();closeM();home()">Tout supprimer (points + progression)</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="closeM()">Annuler</button>`)}
 function foot(){return`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button onclick="pick()">📥 Importer</button><button onclick="expX()">📤 Excel</button><button onclick="expP()">💾 Progression</button><button onclick="delImp()" style="color:var(--r)">🗑️ Supprimer l’import</button></div>`}
 function home(){closeNp();document.onkeydown=e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)};
- const ls=lessons();if(!ls.length){app.innerHTML=head()+`<div class="c" style="text-align:center"><div style="font-size:64px">🦉</div><h2>Importe ton fichier Excel</h2><p class="sub">.xlsx ou .csv, ou glisse-le ici.</p><button class="go" onclick="pick()">Choisir un fichier</button></div>`;return}
+ const ls=lessons();if(!ls.length){app.innerHTML=head()+`<div class="c" style="text-align:center"><div>${mc(150)}</div><h2>Importe ton fichier Excel</h2><p class="sub">.xlsx ou .csv, ou glisse-le ici.</p><button class="go" onclick="pick()">Choisir un fichier</button></div>`;return}
  P.cur=Math.max(0,Math.min(P.cur,ls.length-1));const l=ls[P.cur],m=mast(l);
  app.innerHTML=head()+`<div class="nav"><button onclick="go(-1)">‹</button><div class="c card" id="card"><div class="hd"><span class="tag">Leçon ${l.n} / ${ls.length}</span><span>${done(l)?'🏆 maîtrisée':m>0?'⏳ en cours':''}</span></div>
  <div class="big">${esc(l.name)} <button class="x" onclick="ren(${l.n})">✏️</button></div><p class="sub">${l.pts.length} points · ${l.lv.join(' · ')||'—'}</p>

@@ -1,6 +1,6 @@
 # Bunpo Quest (PWA)
 
-Fichiers : `index.html`, `manifest.webmanifest`, `sw.js`, 4 icônes PNG. Rien à compiler.
+Fichiers : `index.html`, `manifest.webmanifest`, `sw.js`, 4 icônes PNG et `mascot.png`. Rien à compiler.
 
 ## Publier sur GitHub Pages
 1. Sur github.com : **New repository** → nom `bunpo-quest` → Public → Create.
@@ -16,7 +16,7 @@ Android / Chrome : menu ⋮ → **Installer l’application**.
 Ouvre l’app une fois avec du réseau (elle met l’app et la bibliothèque Excel en cache). Ensuite elle marche sans connexion.
 
 ## Mettre à jour
-Remplace `index.html` sur GitHub, puis change `bunpo-quest-v1` en `bunpo-quest-v2` dans `sw.js`. Sinon les appareils gardent l’ancienne version.
+Remplace `index.html` sur GitHub, puis change `bunpo-quest-v2` en `bunpo-quest-v3` dans `sw.js`. Sinon les appareils gardent l’ancienne version.
 
 ## Données
 Tes points et ta progression sont dans le localStorage de l’appareil : ils ne sont pas partagés entre iPad et téléphone. Utilise « Données » pour copier une sauvegarde.
