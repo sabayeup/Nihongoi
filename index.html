@@ -1,0 +1,153 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bunpo Quest</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#58cc02">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bunpo Quest">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#fff;--fg:#3c3c3c;--card:#f7f7f7;--bd:#e5e5e5;--g:#58cc02;--gd:#58a700;--r:#ff4b4b;--b:#1cb0f6;--y:#ffc800;--ok:#d7ffb8;--ko:#ffdfe0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--fg:#e8eef0;--card:#202f36;--bd:#37464f;--ok:#1d3a14;--ko:#4a1f22}}
+:root[data-theme="dark"]{--bg:#131f24;--fg:#e8eef0;--card:#202f36;--bd:#37464f;--ok:#1d3a14;--ko:#4a1f22}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:'Noto Sans JP',system-ui,sans-serif;max-width:640px;margin:auto;min-height:100vh;padding:12px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-bottom:4px solid var(--bd);background:var(--card);border-radius:16px;padding:12px 18px;font-weight:700;transition:transform .1s}
+button:active{transform:translateY(2px);border-bottom-width:2px}
+.go{background:var(--g);color:#fff;border-color:var(--gd);width:100%;font-size:17px;margin-top:10px}
+.sec{background:var(--card);border:2px solid var(--bd);border-bottom-width:4px}
+.c{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:18px;margin:10px 0}
+.hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:8px}
+.top{display:flex;align-items:center;gap:10px}.bar{flex:1;height:14px;background:var(--bd);border-radius:9px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--g);transition:width .4s;border-radius:9px}
+.x{padding:6px 12px}.big{font-size:26px;font-weight:700}.lv{display:inline-block;background:var(--b);color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;margin-right:6px}
+.jp{font-size:22px;line-height:1.7}.sub{opacity:.75}.q{font-weight:700;font-size:18px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;border:2px solid var(--bd);border-bottom-width:4px;background:var(--bg)}
+.tk{margin:4px;background:var(--bg);border:2px solid var(--bd);border-bottom-width:4px;font-size:18px}
+.ans{min-height:56px;border-bottom:2px solid var(--bd);margin-bottom:10px}
+input{width:100%;padding:12px;border-radius:14px;border:2px solid var(--bd);background:var(--bg);font-size:18px}
+#fb{position:sticky;bottom:0;margin:0 -12px;padding:14px 12px;display:none}
+#fb.ok{background:var(--ok);display:block}#fb.ko{background:var(--ko);display:block}
+.dots{display:flex;gap:3px;justify-content:center;margin:8px 0;padding:8px 0;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:4px;background:var(--bd);cursor:pointer}.dots i.on{background:var(--g);width:18px}
+.crowns{letter-spacing:2px}.gauge{height:12px;background:var(--bd);border-radius:8px;overflow:hidden}.gauge b{display:block;height:100%;background:var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.grid button{text-align:left;font-size:13px}
+.nav{display:flex;gap:8px;align-items:center}.nav .card{flex:1}
+#np{position:fixed;top:0;right:0;bottom:0;width:min(420px,88vw);background:var(--bg);border-left:2px solid var(--bd);box-shadow:-8px 0 24px #0004;transform:translateX(105%);transition:transform .25s;z-index:8;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 16px}#np.on{transform:none}
+#m{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;z-index:9;padding:16px}.mb{background:var(--bg);border-radius:20px;padding:20px;max-width:420px;width:100%}
+.tag{font-size:12px;opacity:.7}h2{margin:.3em 0}
+</style></head><body>
+<div id="app"></div><div id="m"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let items=LS('jp_items',[]),P=LS('jp_prog',{});P.crowns=P.crowns||{};P.names=P.names||{};P.xp=P.xp||0;P.streak=P.streak||0;P.cur=P.cur||0;P.last=P.last||'';
+const save=()=>{SS('jp_items',items);SS('jp_prog',P)};
+const key=i=>i.grammaire+'|'+i.lecon,cr=p=>P.crowns[key(p)]||0;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),rnd=a=>a[Math.floor(Math.random()*a.length)];
+const sp=s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+const nrm=s=>String(s).toLowerCase().replace(/[\s.,!?;:'’"«»。、！？～〜~]/g,'');
+const core=g=>{const c=String(g).split(/[\/／・]/)[0].replace(/[～〜~A-Za-z+＋（）()\s]/g,'');return c||null};
+const COLS=['niveau','grammaire','explication','formation','forme','exemples','traduction','notes','origine','précision','cahier','leçon','nom_leçon'];
+function modal(h){$('#m').innerHTML='<div class="mb">'+h+'</div>';$('#m').style.display='flex'}
+function closeM(){$('#m').style.display='none'}
+function lessons(){const m={};items.forEach(i=>(m[i.lecon]=m[i.lecon]||[]).push(i));
+ return Object.keys(m).map(Number).sort((a,b)=>a-b).map(n=>{const pts=m[n];return{n,pts,name:P.names[n]||(pts.find(p=>p.nom)||{}).nom||'Leçon '+n,lv:[...new Set(pts.map(p=>p.niveau).filter(Boolean))]}})}
+const mast=l=>l.pts.reduce((a,p)=>a+cr(p),0)/(5*l.pts.length),done=l=>l.pts.every(p=>cr(p)>=5);
+// ---------- import / export
+function readFile(f){if(!f)return;const r=new FileReader(),isCsv=/\.csv$/i.test(f.name);
+ if(/\.json$/i.test(f.name)){r.onload=()=>{try{const d=JSON.parse(r.result);P=Object.assign(P,d);save();home()}catch(e){modal('<p>Fichier invalide.</p><button onclick="closeM()">OK</button>')}};r.readAsText(f);return}
+ r.onload=()=>{try{const wb=XLSX.read(r.result,{type:isCsv?'string':'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,'_'),hdr=(rows[0]||[]).map(nz),has=hdr.includes('grammaire'),idx={};
+  COLS.forEach((c,i)=>idx[c]=has?hdr.indexOf(nz(c)):i);if(has)rows.shift();
+  const g=(r,c)=>idx[c]>=0&&r[idx[c]]!=null?String(r[idx[c]]).trim():'';
+  const inc=rows.map(r=>{const o={};COLS.forEach(c=>o[c]=g(r,c));const e2=ex2(o);return{niveau:o.niveau,grammaire:o.grammaire,explication:o.explication,formation:o.formation,forme:o.forme,exemples:e2.jp,traduction:e2.fr,notes:o.notes,origine:o.origine,cahier:o.cahier,lecon:parseInt(o['leçon'])||1,nom:o['nom_leçon']}}).filter(i=>i.grammaire);
+  window._inc=inc;if(!items.length)return merge(false);
+  modal(`<h2>${inc.length} points trouvés</h2><p>Que faire des ${items.length} points déjà présents ?</p><button class="go" onclick="merge(false)">Ajouter / fusionner</button><button class="go" style="background:var(--r);border-color:#c33" onclick="merge(true)">Remplacer</button>`)
+ }catch(e){modal('<p>Import impossible.</p><button onclick="closeM()">OK</button>')}};isCsv?r.readAsText(f,'UTF-8'):r.readAsArrayBuffer(f)}
+function ex2(o){if(o.traduction)return{jp:o.exemples,fr:o.traduction};const jp=[],fr=[];sp(o.exemples).forEach(l=>{const m=l.split(/\s*[|｜]\s*/);jp.push(m[0]);fr.push(m.slice(1).join(' | ')||'…')});return{jp:jp.join('\n'),fr:fr.join('\n')}}
+function merge(rep){if(rep)items=[];window._inc.forEach(n=>{const i=items.findIndex(x=>key(x)==key(n));if(i<0)items.push(n);else items[i]=n});P.cur=0;save();closeM();home()}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+function expX(){const a=[COLS.filter(c=>c!='précision')];items.forEach(i=>{const l=lessons().find(l=>l.n==i.lecon);a.push([i.niveau,i.grammaire,i.explication,i.formation,i.forme,i.exemples,i.traduction,i.notes,i.origine,i.cahier,i.lecon,l?l.name:i.nom])});
+ a[0]=['niveau','grammaire','explication','formation','forme','exemples','traduction','notes','origine','cahier','leçon','nom_leçon'];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Grammaire');try{XLSX.writeFile(wb,'grammaire.xlsx')}catch(e){}}
+const expP=()=>dl(new Blob([JSON.stringify(P)],{type:'application/json'}),'progression.json');
+function pick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv,.json';i.onchange=()=>readFile(i.files[0]);i.click()}
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();readFile(e.dataTransfer.files[0])});
+// ---------- home
+function head(){return`<div class="hd"><span>🦉 Bunpo Quest</span><span>🔥${P.streak} · ⚡${P.xp}</span></div>`}
+function delImp(){modal(`<h2>Supprimer l’import ?</h2><p>${items.length} points sont actuellement importés.</p><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.cur=0;save();closeM();home()">Supprimer les points (garder XP et série)</button><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.crowns={};P.names={};P.xp=0;P.streak=0;P.cur=0;P.last='';save();closeM();home()">Tout supprimer (points + progression)</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="closeM()">Annuler</button>`)}
+function foot(){return`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button onclick="pick()">📥 Importer</button><button onclick="expX()">📤 Excel</button><button onclick="expP()">💾 Progression</button><button onclick="delImp()" style="color:var(--r)">🗑️ Supprimer l’import</button></div>`}
+function home(){closeNp();document.onkeydown=e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)};
+ const ls=lessons();if(!ls.length){app.innerHTML=head()+`<div class="c" style="text-align:center"><div style="font-size:64px">🦉</div><h2>Importe ton fichier Excel</h2><p class="sub">.xlsx ou .csv, ou glisse-le ici.</p><button class="go" onclick="pick()">Choisir un fichier</button></div>`;return}
+ P.cur=Math.max(0,Math.min(P.cur,ls.length-1));const l=ls[P.cur],m=mast(l);
+ app.innerHTML=head()+`<div class="nav"><button onclick="go(-1)">‹</button><div class="c card" id="card"><div class="hd"><span class="tag">Leçon ${l.n} / ${ls.length}</span><span>${done(l)?'🏆 maîtrisée':m>0?'⏳ en cours':''}</span></div>
+ <div class="big">${esc(l.name)} <button class="x" onclick="ren(${l.n})">✏️</button></div><p class="sub">${l.pts.length} points · ${l.lv.join(' · ')||'—'}</p>
+ <div class="gauge"><b style="width:${m*100}%"></b></div><p class="tag">Maîtrise ${Math.round(m*100)} %</p>
+ <button class="go" onclick="startL(${l.n})">${done(l)?'Rejouer':m>0?'Continuer':'Commencer'}</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="notions(${l.n})">📖 Lire les notions</button></div><button onclick="go(1)">›</button></div>
+ <div class="dots" id="dots">${ls.map((_,i)=>`<i class="${i==P.cur?'on':''}" onclick="P.cur=${i};home()"></i>`).join('')}</div>
+ <button class="sec" style="width:100%" onclick="grid('')">Toutes les leçons</button>`+foot();
+ const c=$('#card');let x0=0,t;c.ontouchstart=e=>x0=e.touches[0].clientX;c.ontouchend=e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(d<0?1:-1)};
+ c.onwheel=e=>{e.preventDefault();clearTimeout(c._w);c._w=setTimeout(()=>go(e.deltaX+e.deltaY>0?1:-1),60)};
+ const d=$('#dots');d.onpointerdown=()=>t=setTimeout(()=>grid(''),500);d.onpointerup=d.onpointerleave=()=>clearTimeout(t)}
+function go(d){P.cur+=d;save();home()}
+function ren(n){modal(`<h2>Renommer la leçon ${n}</h2><input id="rn" value="${esc(P.names[n]||'')}"><button class="go" onclick="P.names[${n}]=$('#rn').value.trim()||undefined;save();closeM();home()">Enregistrer</button>`)}
+function grid(q){const ls=lessons(),f=ls.filter(l=>!q||String(l.n)==q||l.name.toLowerCase().includes(q.toLowerCase()));
+ app.innerHTML=head()+`<div class="top"><button class="x" onclick="home()">✕</button><input id="gq" placeholder="Aller à la leçon n° ou nom…" value="${esc(q)}"></div><div class="grid" style="margin-top:10px">${f.map(l=>`<button onclick="P.cur=${ls.indexOf(l)};home()"><b>${l.n}.</b> ${esc(l.name)}<div class="gauge"><b style="width:${mast(l)*100}%"></b></div></button>`).join('')}</div>`;
+ const i=$('#gq');i.focus();i.oninput=()=>{const p=i.selectionStart;grid(i.value);const j=$('#gq');j.focus();j.setSelectionRange(p,p)};i.onkeydown=e=>{if(e.key=='Enter'&&f[0]){P.cur=ls.indexOf(f[0]);home()}}}
+// ---------- fiches
+function fiches(n,k){const l=lessons().find(l=>l.n==n),p=l.pts[k];
+ app.innerHTML=`<div class="top"><button class="x" onclick="home()">✕</button><div class="bar"><b style="width:${(k+1)/l.pts.length*100}%"></b></div></div><div class="c"><span class="lv">${esc(p.niveau)}</span><div class="big">${esc(p.grammaire)}</div><p>${esc(p.explication)}</p>${p.formation?`<p><b>Formation :</b> ${esc(p.formation)}</p>`:''}
+ ${sp(p.exemples).map((s,i)=>`<p class="jp">${esc(s)}<br><span class="sub" style="font-size:15px">${esc(sp(p.traduction)[i]||'')}</span></p>`).join('')}${p.notes?`<p class="sub">📝 ${esc(p.notes)}</p>`:''}${p.origine?`<p class="tag">Origine : ${esc(p.origine)}</p>`:''}</div>
+ <button class="go" onclick="${k+1<l.pts.length?`fiches(${n},${k+1})`:`startL(${n})`}">${k+1<l.pts.length?'Suivant':'C’est parti !'}</button>`}
+function notions(n){const l=lessons().find(l=>l.n==n);
+ app.innerHTML=`<div class="top"><button class="x" onclick="home()">✕</button><b>${esc(l.name)}</b></div>`+l.pts.map((p,k)=>{const ts=sp(p.traduction);return `<div class="c" style="margin-top:10px"><span class="lv">${esc(p.niveau)}</span> <span class="sub">${k+1} / ${l.pts.length}</span><div class="big">${esc(p.grammaire)}</div><p>${esc(p.explication)}</p>${p.formation?`<p><b>Formation :</b> ${esc(p.formation)}</p>`:''}${sp(p.exemples).map((s,i)=>`<p class="jp">${esc(s)}<br><span class="sub" style="font-size:15px">${esc(ts[i]||'')}</span></p>`).join('')}${p.notes?`<p class="sub">📝 ${esc(p.notes)}</p>`:''}${p.origine?`<p class="tag">Origine : ${esc(p.origine)}</p>`:''}</div>`}).join('')+`<button class="go" onclick="startL(${n})">S’entraîner</button><button class="sec" style="width:100%;margin-top:10px" onclick="home()">Retour</button>`;scrollTo(0,0)}
+// ---------- exercises
+function others(p){return shuf(items.filter(x=>x.grammaire!=p.grammaire))}
+function tok(s,c){const a=c&&s.includes(c)?s.split(c).flatMap((x,i,r)=>i<r.length-1?[x,c]:[x]):[s];return a.flatMap(x=>x===c?[x]:x.split(/(?<=[はがをにでともへのや、。！？])/)).filter(Boolean)}
+function mk(p){const ss=sp(p.exemples),ts=sp(p.traduction),c=core(p.grammaire),any=ss.map((s,i)=>[s,ts[i]||'']),wg=any.filter(([s])=>c&&s.includes(c));
+ const G={gap(){if(!wg.length)return;const[s,t]=rnd(wg),o=[...new Set([c,...others(p).map(x=>core(x.grammaire)).filter(x=>x&&x!=c).slice(0,3)])];if(o.length<2)return;return{k:'choice',q:'Complète la phrase',s:s.replace(c,'＿＿＿'),opts:shuf(o),ans:c,tr:t}},
+ form(){if(!p.formation)return;const o=[...new Set([p.formation,...others(p).map(x=>x.formation).filter(x=>x&&x!=p.formation).slice(0,2)])];if(o.length<2)return;return{k:'choice',q:'Quelle est la bonne formation ?',s:p.grammaire,opts:shuf(o),ans:p.formation}},
+ write(){if(!wg.length)return;const[s,t]=rnd(wg);return{k:'type',q:'Écris la grammaire',sub:p.explication,s:s.replace(c,'＿＿＿'),ans:c,tr:t}},
+ jpfr(){const a=any.filter(x=>x[1]);if(!a.length)return;const[s,t]=rnd(a),o=[...new Set([t,...shuf(items.flatMap(x=>sp(x.traduction)).filter(x=>x!=t)).slice(0,3)])];if(o.length<2)return;return{k:'choice',q:'Traduis en français',s,opts:shuf(o),ans:t,tr:t}},
+ ordjp(){if(!any.length)return;const[s,t]=rnd(any),tk=tok(s,c);if(tk.length<2)return;return{k:'order',q:'Remets la phrase en ordre',s:'',sub:t,toks:tk,ans:s,tr:t}},
+ frjp(){const a=any.filter(x=>x[1]);if(!a.length)return;const[s,t]=rnd(a),tk=tok(s,c);if(tk.length<2)return;return{k:'order',q:'Traduis en japonais',s:'',sub:t,toks:tk,ans:s,tr:t}},
+ wtr(){const a=any.filter(x=>x[1]);if(!a.length)return;const[s,t]=rnd(a);return{k:'type',q:'Écris la traduction',s,ans:t,tr:t}}};
+ for(const k of shuf(Object.keys(G))){const r=G[k]();if(r)return Object.assign(r,{p})}}
+function active(pts){let a=1;while(a<pts.length&&cr(pts[a-1])>=2)a++;return pts.slice(0,a)}
+function wpick(ps){const w=ps.map(p=>6-cr(p)),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let i=0;i<ps.length;i++){if((r-=w[i])<0)return ps[i]}return ps[0]}
+let G;
+function startL(n){const l=lessons().find(l=>l.n==n),ps=active(l.pts),q=[];let g=0;while(q.length<10&&g++<80){const e=mk(wpick(ps));if(e)q.push(e)}
+ if(!q.length){modal('<p>Pas assez de données pour générer des exercices.</p><button onclick="closeM()">OK</button>');return}
+ G={q,i:0,h:3,xp:0,errs:[],ok:0,n};play()}
+function chk(ok,given){if(G.d)return;G.d=1;const e=G.q[G.i],k=key(e.p);
+ P.crowns[k]=Math.max(0,Math.min(5,cr(e.p)+(ok?1:-1)));
+ if(ok){G.xp+=10;G.ok++}else{G.h--;G.errs.push(e);if(!e.retry)G.q.push(Object.assign({},e,{retry:1}))}
+ const f=$('#fb');f.className=ok?'ok':'ko';
+ f.innerHTML=`<b>${ok?'✅ Bravo !':'❌ Réponse : '+esc(e.ans)}</b>${e.tr&&e.tr!=e.ans?`<p>${esc(e.tr)}</p>`:''}<p class="sub">${esc(e.p.grammaire)} — ${esc(e.p.explication)}</p><button class="go" onclick="G.d=0;G.i++;${'G.h<=0?end():play()'}">Continuer</button>`;
+ f.scrollIntoView({block:'end'});save()}
+function play(){const e=G.q[G.i];if(!e)return end();
+ app.innerHTML=`<div class="top"><button class="x" onclick="home()">✕</button><div class="bar"><b style="width:${G.i/G.q.length*100}%"></b></div><button class="x" onclick="toggleNp()">📖</button><span>❤️${G.h}</span></div><div class="c"><p class="q">${esc(e.q)}</p>${e.sub?`<p class="sub">${esc(e.sub)}</p>`:''}${e.s?`<p class="jp">${esc(e.s)}</p>`:''}<div id="in"></div></div><div id="fb"></div>`;
+ const b=$('#in');
+ if(e.k=='choice')e.opts.forEach(o=>{const x=document.createElement('button');x.className='opt';x.textContent=o;x.onclick=()=>chk(o==e.ans);b.append(x)});
+ if(e.k=='type'){b.innerHTML='<input id="t" autocomplete="off" autocapitalize="off"><button class="go">Vérifier</button>';const t=$('#t');t.focus();const v=()=>chk(nrm(t.value)==nrm(e.ans));b.querySelector('button').onclick=v;t.onkeydown=k=>{if(k.key=='Enter')v()}}
+ if(e.k=='order'){let sel=[],bank=shuf(e.toks.map((t,i)=>({t,i})));const r=()=>{b.innerHTML=`<div class="ans">${sel.map(x=>`<button class="tk" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div><div>${bank.map(x=>`<button class="tk" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div><button class="go">Vérifier</button>`;
+  const[a,c]=b.querySelectorAll('div');a.querySelectorAll('.tk').forEach(el=>el.onclick=()=>{const i=sel.findIndex(x=>x.i==el.dataset.i);bank.push(sel.splice(i,1)[0]);r()});
+  c.querySelectorAll('.tk').forEach(el=>el.onclick=()=>{const i=bank.findIndex(x=>x.i==el.dataset.i);sel.push(bank.splice(i,1)[0]);r()});
+  b.querySelector('.go').onclick=()=>chk(sel.map(x=>x.t).join('')==e.ans)};r()}}
+function closeNp(){const d=$('#np');if(d)d.classList.remove('on')}
+function toggleNp(){let d=$('#np');if(!d){d=document.createElement('div');d.id='np';document.body.append(d)}
+ if(d.classList.contains('on')){closeNp();return}
+ const l=lessons().find(l=>l.n==G.n);if(!l)return;
+ d.innerHTML=`<div class="top"><b style="flex:1">📖 ${esc(l.name)}</b><button class="x" onclick="toggleNp()">✕</button></div>`+l.pts.map((p,k)=>{const ts=sp(p.traduction);return `<div class="c"><span class="lv">${esc(p.niveau)}</span> <span class="sub">${k+1} / ${l.pts.length}</span><div class="big">${esc(p.grammaire)}</div><p>${esc(p.explication)}</p>${p.formation?`<p><b>Formation :</b> ${esc(p.formation)}</p>`:''}${sp(p.exemples).map((s,i)=>`<p class="jp">${esc(s)}<br><span class="sub" style="font-size:15px">${esc(ts[i]||'')}</span></p>`).join('')}${p.notes?`<p class="sub">📝 ${esc(p.notes)}</p>`:''}${p.origine?`<p class="tag">Origine : ${esc(p.origine)}</p>`:''}</div>`}).join('');
+ requestAnimationFrame(()=>d.classList.add('on'))}
+function end(){closeNp();const t=new Date().toISOString().slice(0,10),y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+ if(P.last!=t){P.streak=P.last==y?P.streak+1:1;P.last=t}P.xp+=G.xp;save();const dead=G.h<=0,l=lessons().find(l=>l.n==G.n);
+ app.innerHTML=`<div class="c" style="text-align:center"><div style="font-size:64px">${dead?'💔':'🎉'}</div><h2>${dead?'Plus de cœurs !':'Série terminée !'}</h2><p>⚡ +${G.xp} XP · ✅ ${G.ok} bonnes réponses · 🔥 ${P.streak} jour(s)</p>${l?`<p>Maîtrise : ${Math.round(mast(l)*100)} %${done(l)?' 🏆':''}</p>`:''}</div>
+ ${G.errs.length?`<div class="c"><b>À revoir</b>${[...new Map(G.errs.map(e=>[e.p.grammaire,e])).values()].map(e=>`<p><span class="lv">${esc(e.p.niveau)}</span><b>${esc(e.p.grammaire)}</b> — ${esc(e.p.explication)}</p>`).join('')}</div>`:''}
+ <button class="go" onclick="startL(${G.n})">Nouvelle série</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="home()">Retour</button>`}
+try{const m={name:'Bunpo Quest',short_name:'Bunpo',display:'standalone',start_url:'.',background_color:'#58cc02',theme_color:'#58cc02'},l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.append(l)}catch(e){}
+home();
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
