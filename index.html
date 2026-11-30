@@ -1,9 +1,9 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bunpo Quest</title>
+<title>Nihongoi</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#58cc02">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bunpo Quest">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Nihongoi">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -36,13 +36,23 @@ input{width:100%;padding:12px;border-radius:14px;border:2px solid var(--bd);back
 #np{position:fixed;top:0;right:0;bottom:0;width:min(420px,88vw);background:var(--bg);border-left:2px solid var(--bd);box-shadow:-8px 0 24px #0004;transform:translateX(105%);transition:transform .25s;z-index:8;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 16px}#np.on{transform:none}
 #m{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;z-index:9;padding:16px}.mb{background:var(--bg);border-radius:20px;padding:20px;max-width:420px;width:100%}
 .tag{font-size:12px;opacity:.7}h2{margin:.3em 0}
+button:disabled{opacity:.5}
+.mode{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:20px;font-size:18px}.kj{font-size:46px;color:var(--g);font-weight:700;line-height:1.2}
+.look{display:inline-block;position:relative;perspective:500px}.look img{display:block;transform-origin:50% 90%;animation:look 7s ease-in-out infinite}
+@keyframes look{0%,8%{transform:none}16%,30%{transform:rotateY(-32deg) rotate(-4deg)}40%,48%{transform:none}56%,72%{transform:rotateY(32deg) rotate(4deg)}82%{transform:none}88%{transform:translateY(-14px)}94%{transform:none}}
+.qm{position:absolute;top:-6px;font-weight:700;font-size:26px;color:var(--b);opacity:0}.q1{left:-26px;animation:qa 7s infinite}.q2{right:-26px;animation:qb 7s infinite}
+@keyframes qa{0%,14%,34%,100%{opacity:0}20%,30%{opacity:1}}@keyframes qb{0%,54%,76%,100%{opacity:0}60%,72%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.look img,.qm{animation:none}}
+.vr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--bd);cursor:pointer}.vr input{width:22px;height:22px;padding:0;flex:none}.vk{font-size:24px;min-width:3.2em}.vm{flex:1;line-height:1.3}.cw{font-size:9px;letter-spacing:1px;color:var(--y)}
+#vl{max-height:46vh;overflow:auto}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row button.on{background:var(--g);color:#fff}
+.fc{text-align:center;min-height:200px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.kb{font-weight:700;line-height:1.3}.row2{display:flex;gap:8px}.row2 .go{margin-top:0}.ko2{background:var(--r);border-color:#c33}
 </style></head><body>
 <div id="app"></div><div id="m"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let items=LS('jp_items',[]),P=LS('jp_prog',{});P.crowns=P.crowns||{};P.names=P.names||{};P.xp=P.xp||0;P.streak=P.streak||0;P.cur=P.cur||0;P.last=P.last||'';
-const save=()=>{SS('jp_items',items);SS('jp_prog',P)};
+const save=()=>{SS('jp_items',items);SS('jp_prog',P);SS('jp_vocab',vocab)};
 const key=i=>i.grammaire+'|'+i.lecon,cr=p=>P.crowns[key(p)]||0;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -74,14 +84,14 @@ function expX(){const a=[COLS.filter(c=>c!='précision')];items.forEach(i=>{cons
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Grammaire');try{XLSX.writeFile(wb,'grammaire.xlsx')}catch(e){}}
 const expP=()=>dl(new Blob([JSON.stringify(P)],{type:'application/json'}),'progression.json');
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv,.json';i.onchange=()=>readFile(i.files[0]);i.click()}
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();readFile(e.dataTransfer.files[0])});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dropFiles(e.dataTransfer.files)});
 // ---------- home
 const MC='mascot.png';const mc=h=>`<img src="${MC}" alt="" style="height:${h}px;width:auto;vertical-align:middle">`;
-function head(){return`<div class="hd"><span>${mc(30)} Bunpo Quest</span><span>🔥${P.streak} · ⚡${P.xp}</span></div>`}
+function head(){return`<div class="hd"><span>${mc(30)} Nihongoi</span><span><button class="x" onclick="MODE=null;home()">⇄</button> 🔥${P.streak} · ⚡${P.xp}</span></div>`}
 function delImp(){modal(`<h2>Supprimer l’import ?</h2><p>${items.length} points sont actuellement importés.</p><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.cur=0;save();closeM();home()">Supprimer les points (garder XP et série)</button><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.crowns={};P.names={};P.xp=0;P.streak=0;P.cur=0;P.last='';save();closeM();home()">Tout supprimer (points + progression)</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="closeM()">Annuler</button>`)}
 function foot(){return`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button onclick="pick()">📥 Importer</button><button onclick="expX()">📤 Excel</button><button onclick="expP()">💾 Progression</button><button onclick="delImp()" style="color:var(--r)">🗑️ Supprimer l’import</button></div>`}
-function home(){closeNp();document.onkeydown=e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)};
- const ls=lessons();if(!ls.length){app.innerHTML=head()+`<div class="c" style="text-align:center"><div>${mc(150)}</div><h2>Importe ton fichier Excel</h2><p class="sub">.xlsx ou .csv, ou glisse-le ici.</p><button class="go" onclick="pick()">Choisir un fichier</button></div>`;return}
+function home(){closeNp();if(!MODE)return modeScreen();if(MODE=='v')return vhome();document.onkeydown=e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)};
+ const ls=lessons();if(!ls.length){app.innerHTML=head()+`<div class="c" style="text-align:center">${look(150)}<h2>Importe ton fichier Excel</h2><p class="sub">.xlsx ou .csv, ou glisse-le ici.</p><button class="go" onclick="pick()">Choisir un fichier</button></div>`;return}
  P.cur=Math.max(0,Math.min(P.cur,ls.length-1));const l=ls[P.cur],m=mast(l);
  app.innerHTML=head()+`<div class="nav"><button onclick="go(-1)">‹</button><div class="c card" id="card"><div class="hd"><span class="tag">Leçon ${l.n} / ${ls.length}</span><span>${done(l)?'🏆 maîtrisée':m>0?'⏳ en cours':''}</span></div>
  <div class="big">${esc(l.name)} <button class="x" onclick="ren(${l.n})">✏️</button></div><p class="sub">${l.pts.length} points · ${l.lv.join(' · ')||'—'}</p>
@@ -148,7 +158,76 @@ function end(){closeNp();const t=new Date().toISOString().slice(0,10),y=new Date
  app.innerHTML=`<div class="c" style="text-align:center"><div style="font-size:64px">${dead?'💔':'🎉'}</div><h2>${dead?'Plus de cœurs !':'Série terminée !'}</h2><p>⚡ +${G.xp} XP · ✅ ${G.ok} bonnes réponses · 🔥 ${P.streak} jour(s)</p>${l?`<p>Maîtrise : ${Math.round(mast(l)*100)} %${done(l)?' 🏆':''}</p>`:''}</div>
  ${G.errs.length?`<div class="c"><b>À revoir</b>${[...new Map(G.errs.map(e=>[e.p.grammaire,e])).values()].map(e=>`<p><span class="lv">${esc(e.p.niveau)}</span><b>${esc(e.p.grammaire)}</b> — ${esc(e.p.explication)}</p>`).join('')}</div>`:''}
  <button class="go" onclick="startL(${G.n})">Nouvelle série</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="home()">Retour</button>`}
-try{const m={name:'Bunpo Quest',short_name:'Bunpo',display:'standalone',start_url:'.',background_color:'#58cc02',theme_color:'#58cc02'},l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.append(l)}catch(e){}
+// ---------- modes + vocabulaire
+let MODE=null,VS=null,vocab=LS('jp_vocab',[]);P.v=P.v||{};P.v.cr=P.v.cr||{};P.v.sel=P.v.sel||{};P.v.n=P.v.n||5;
+const vk=w=>w.k+'|'+w.f,vc=w=>P.v.cr[vk(w)]||0,VM=5;
+const look=h=>`<div class="look">${mc(h)}<span class="qm q1">?</span><span class="qm q2">?</span></div>`;
+const h2=s=>nrm(s).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const sz=t=>String(t).length<=4?56:String(t).length<=8?40:26;
+function dropFiles(fs){fs=[...fs];if(MODE=='v')readVocab(fs);else if(fs[0])readFile(fs[0])}
+function modeScreen(){app.innerHTML=`<div class="hd"><span></span><span>🔥${P.streak} · ⚡${P.xp}</span></div><div style="text-align:center">${mc(130)}<h2>Qu’est-ce qu’on révise ?</h2></div>
+<button class="c mode" onclick="MODE='g';home()"><span class="kj">文法</span><b>Grammaire</b><span class="sub">${items.length?items.length+' points · '+lessons().length+' leçon(s)':'Aucun fichier importé'}</span></button>
+<button class="c mode" onclick="MODE='v';home()"><span class="kj">語彙</span><b>Vocabulaire</b><span class="sub">${vocab.length?vocab.length+' mots':'Aucun fichier importé'}</span></button>`}
+function parseV(rows){const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+ const H={k:['kanji','mot','vocabulaire','vocab','japonais','word'],f:['furigana','lecture','reading','kana','hiragana','yomi'],t:['traduction','sens','signification','francais','meaning','translation']};
+ const ok=(h,a)=>h==a||(h.startsWith(a)&&!/[a-z]/.test(h[a.length]||''));
+ const hdr=(rows[0]||[]).map(nz);let ix={},has=false;
+ for(const c in H){ix[c]=hdr.findIndex(h=>H[c].some(a=>ok(h,a)));if(ix[c]>=0)has=true}
+ if(has)rows=rows.slice(1);else ix={k:0,f:1,t:2};
+ const g=(r,c)=>ix[c]>=0&&r[ix[c]]!=null?String(r[ix[c]]).trim():'';
+ return rows.map(r=>({k:g(r,'k'),f:g(r,'f'),t:g(r,'t')})).filter(w=>w.k)}
+function readVocab(fs){if(!fs.length)return;let n=0,res=[];
+ const fin=()=>{if(++n<fs.length)return;const inc=res.flat();
+  if(!inc.length){modal('<p>Aucun mot trouvé. Colonnes attendues : kanji | furigana (lecture) | traduction.</p><button onclick="closeM()">OK</button>');return}
+  let add=0;inc.forEach(w=>{const i=vocab.findIndex(x=>vk(x)==vk(w));if(i<0){vocab.push(w);add++}else vocab[i]=w});save();vhome(add)};
+ fs.forEach(f=>{const r=new FileReader(),csv=/\.csv$/i.test(f.name);
+  r.onload=()=>{try{const wb=XLSX.read(r.result,{type:csv?'string':'array'});res.push(parseV(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})))}catch(e){res.push([])}fin()};
+  r.onerror=()=>{res.push([]);fin()};csv?r.readAsText(f,'UTF-8'):r.readAsArrayBuffer(f)})}
+function vpick(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.xlsx,.xls,.csv';i.onchange=()=>readVocab([...i.files]);i.click()}
+function vhead(){return`<div class="hd"><span>${mc(30)} 語彙</span><span><button class="x" onclick="MODE=null;home()">⇄</button> 🔥${P.streak} · ⚡${P.xp}</span></div>`}
+function vhome(added){closeNp();document.onkeydown=null;
+ if(!vocab.length){app.innerHTML=vhead()+`<div class="c" style="text-align:center">${look(150)}<h2>Dépose ton fichier de vocabulaire</h2><p class="sub">.xlsx ou .csv · colonnes : kanji | furigana (lecture) | traduction<br>Tu peux déposer plusieurs fichiers.</p><button class="go" onclick="vpick()">Choisir des fichiers</button></div>`;return}
+ const n=P.v.n;
+ app.innerHTML=vhead()+(added!=null?`<p class="tag">+${added} nouveau(x) mot(s)</p>`:'')+`<div class="c"><input id="vs" placeholder="Rechercher…" oninput="vlist()"><div class="row"><button onclick="vsel(1)">Tout</button><button onclick="vsel(0)">Rien</button><button onclick="vsel(2)">Non maîtrisés</button></div><p class="tag" id="vcount"></p><div id="vl"></div></div>
+<div class="c"><b>Réviser par tranches de</b><div class="row">${[3,5,10,20].map(x=>`<button class="${x==n?'on':''}" onclick="P.v.n=${x};save();vhome()">${x}</button>`).join('')}</div><p class="sub">Tu travailles ${n} mots en boucle jusqu’à leur maîtrise, puis tu choisis de passer aux suivants.</p><button class="go" id="vgo" onclick="vstart()">Commencer</button><button class="sec" style="width:100%;margin-top:8px" onclick="vreset()">↺ Remettre la sélection à zéro</button></div>
+<div class="row"><button onclick="vpick()">📥 Ajouter des fichiers</button><button onclick="vdel()" style="color:var(--r)">🗑️ Supprimer</button></div>`;vlist()}
+function vlist(){const q=($('#vs')||{value:''}).value.toLowerCase();
+ $('#vl').innerHTML=vocab.map((w,i)=>({w,i})).filter(({w})=>!q||(w.k+w.f+w.t).toLowerCase().includes(q)).map(({w,i})=>`<label class="vr"><input type="checkbox" ${P.v.sel[vk(w)]?'checked':''} onchange="vtog(${i},this.checked)"><span class="vk">${esc(w.k)}</span><span class="vm"><b>${esc(w.f)}</b><br><span class="sub">${esc(w.t)}</span></span><span class="cw">${'●'.repeat(vc(w))}${'○'.repeat(VM-vc(w))}</span></label>`).join('');vcnt()}
+function vcnt(){const s=vocab.filter(w=>P.v.sel[vk(w)]),m=s.filter(w=>vc(w)>=VM).length;
+ $('#vcount').textContent=`${s.length} sélectionné(s) · ${m} maîtrisé(s)`;const b=$('#vgo');b.disabled=s.length==m;b.textContent=s.length&&s.length==m?'Tout est maîtrisé 🏆':'Commencer'}
+function vtog(i,c){const k=vk(vocab[i]);if(c)P.v.sel[k]=1;else delete P.v.sel[k];save();vcnt()}
+function vsel(m){const q=($('#vs')||{value:''}).value.toLowerCase();vocab.filter(w=>!q||(w.k+w.f+w.t).toLowerCase().includes(q)).forEach(w=>{if(m==1||(m==2&&vc(w)<VM))P.v.sel[vk(w)]=1;else delete P.v.sel[vk(w)]});save();vlist()}
+function vreset(){modal('<p>Remettre la maîtrise des mots sélectionnés à zéro ?</p><button class="go" onclick="vreset2()">Oui</button><button class="go sec" style="color:var(--fg)" onclick="closeM()">Annuler</button>')}
+function vreset2(){vocab.filter(w=>P.v.sel[vk(w)]).forEach(w=>delete P.v.cr[vk(w)]);save();closeM();vhome()}
+function vdel(){modal(`<h2>Supprimer le vocabulaire ?</h2><p>${vocab.length} mots, leur maîtrise et ta sélection seront effacés.</p><button class="go" style="background:var(--r);border-color:#c33" onclick="vocab=[];P.v.cr={};P.v.sel={};save();closeM();vhome()">Tout supprimer</button><button class="go sec" style="color:var(--fg)" onclick="closeM()">Annuler</button>`)}
+function vstart(){const s=vocab.filter(w=>P.v.sel[vk(w)]&&vc(w)<VM);if(!s.length)return;VS={words:s.slice(0,P.v.n),ok:0,xp:0,last:null};vq()}
+const VF={k2t:['t','k'],k2f:['f','k'],t2k:['k','t'],f2k:['k','f']};
+const VP={k2t:'Que signifie ce mot ?',k2f:'Comment se lit-il ?',t2k:'Quel est le mot japonais ?',f2k:'Quel mot correspond à cette lecture ?',type:'Écris la lecture en hiragana'};
+function vok(t,w){if(t=='fc')return true;if(t=='type')return !!w.f&&w.f!=w.k;const[a,q]=VF[t];if(!w[a]||!w[q]||((t=='k2f'||t=='f2k')&&w.f==w.k))return false;return vocab.some(x=>x[a]&&x[a]!=w[a])}
+function vpickw(W){let c=W.length>1&&VS.last?W.filter(w=>vk(w)!=VS.last):W;let r=Math.random()*c.reduce((a,w)=>a+6-vc(w),0);for(const w of c){r-=6-vc(w);if(r<=0)return w}return c[0]}
+function vq(){const W=VS.words.filter(w=>vc(w)<VM);if(!W.length)return vend();
+ const w=vpickw(W),c=vc(w);VS.last=vk(w);
+ const pool=c<=1?['fc','k2t','k2t','k2f']:c<=3?['k2t','t2k','k2f','f2k']:['type','t2k','f2k','k2f'];
+ const ty=shuf(pool).find(t=>vok(t,w))||'fc',e={w,t:ty};
+ if(VF[ty]){const[a,q]=VF[ty],o=[...new Set(shuf(vocab.filter(x=>x!==w&&x[a]&&x[a]!=w[a]).map(x=>x[a])))].slice(0,3);e.q=w[q];e.ans=w[a];e.opts=shuf([w[a],...o])}
+ vplay(e)}
+function vplay(e){VS.e=e;VS.d=0;const w=e.w,mg=VS.words.reduce((a,x)=>a+vc(x),0)/(VM*VS.words.length);let b='';
+ if(e.t=='fc')b=`<div class="c fc" onclick="vflip()"><div class="kb" style="font-size:${sz(w.k)}px">${esc(w.k)}</div><div id="fcb" class="sub">Touche la carte pour la retourner</div></div><div id="fcg" class="row2" style="display:none"><button class="go ko2" onclick="vgrade(0)">À revoir</button><button class="go" onclick="vgrade(1)">Je savais</button></div>`;
+ else{const tx=e.t=='type'?w.k:e.q;b=`<div class="c" style="text-align:center"><p class="sub">${VP[e.t]}</p><div class="kb" style="font-size:${sz(tx)}px">${esc(tx)}</div></div>`+(e.t=='type'?`<input id="vt" autocomplete="off" autocapitalize="off" placeholder="ひらがな"><button class="go" id="vtb">Vérifier</button>`:e.opts.map((o,i)=>`<button class="opt" onclick="vans(VS.e.opts[${i}]==VS.e.ans)">${esc(o)}</button>`).join(''))}
+ app.innerHTML=`<div class="top"><button class="x" onclick="vhome()">✕</button><div class="bar"><b style="width:${mg*100}%"></b></div><span>⚡${VS.xp}</span></div>${b}<div id="fb"></div>`;
+ if(e.t=='type'){const t=$('#vt');t.focus();const v=()=>vans(h2(t.value)==h2(w.f));$('#vtb').onclick=v;t.onkeydown=k=>{if(k.key=='Enter')v()}}}
+function vflip(){const w=VS.e.w;$('#fcb').innerHTML=`<b>${esc(w.f)}</b><br>${esc(w.t)}`;$('#fcg').style.display='flex'}
+function vbump(ok){const w=VS.e.w;P.v.cr[vk(w)]=Math.max(0,Math.min(VM,vc(w)+(ok?1:-1)));if(ok){VS.xp+=5;VS.ok++}save()}
+function vgrade(ok){vbump(ok);vq()}
+function vans(ok){if(VS.d)return;VS.d=1;vbump(ok);const w=VS.e.w,f=$('#fb');f.className=ok?'ok':'ko';
+ f.innerHTML=`<b>${ok?'✅ Bravo !':'❌ Pas tout à fait'}</b>${vc(w)>=VM?' 🏆 mot maîtrisé':''}<p class="jp">${esc(w.k)} <span class="sub">— ${esc(w.f)}</span></p><p>${esc(w.t)}</p><button class="go" onclick="vq()">Continuer</button>`;f.scrollIntoView({block:'end'})}
+function vend(){const t=new Date().toISOString().slice(0,10),y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+ if(P.last!=t){P.streak=P.last==y?P.streak+1:1;P.last=t}P.xp+=VS.xp;save();
+ const rest=vocab.filter(w=>P.v.sel[vk(w)]&&vc(w)<VM).length;
+ app.innerHTML=`<div class="c" style="text-align:center">${mc(120)}<h2>Tranche maîtrisée 🎉</h2><p>⚡ +${VS.xp} XP · ✅ ${VS.ok} bonnes réponses</p>${VS.words.map(w=>`<p class="jp">${esc(w.k)} <span class="sub">${esc(w.f)} — ${esc(w.t)}</span></p>`).join('')}</div>`+
+ (rest?`<div class="c"><b>C’est bon pour toi ?</b><p class="sub">Il reste ${rest} mot(s) dans ta sélection.</p><button class="go" onclick="vstart()">Passer aux ${Math.min(P.v.n,rest)} suivants</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="vredo()">Encore travailler cette tranche</button></div>`:`<div class="c" style="text-align:center"><b>🏆 Toute ta sélection est maîtrisée !</b></div>`)+`<button class="sec" style="width:100%" onclick="vhome()">Retour à la sélection</button>`}
+function vredo(){VS.words.forEach(w=>P.v.cr[vk(w)]=2);VS.ok=0;VS.xp=0;VS.last=null;save();vq()}
+
 home();
 </script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body></html>
