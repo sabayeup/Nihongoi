@@ -85,7 +85,7 @@ const expP=()=>dl(new Blob([JSON.stringify(P)],{type:'application/json'}),'progr
 function pick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv,.json';i.onchange=()=>readFile(i.files[0]);i.click()}
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dropFiles(e.dataTransfer.files)});
 // ---------- home
-const MC='mascot.webp';const mc=h=>`<img src="${MC}" alt="" style="height:${h}px;width:auto;vertical-align:middle">`;
+const MC='mascot.png';const mc=h=>`<img src="${MC}" alt="" style="height:${h}px;width:auto;vertical-align:middle">`;
 function landingLayout(on){document.body.classList.toggle('landing',!!on);const bar=$('#stickybar');if(bar)bar.style.display=on?'none':'grid'}
 function head(){return`<div class="hd"><span></span><span><button class="x" onclick="MODE=null;home()">⌂</button> 🔥${P.streak} · ⚡${P.xp}</span></div>`}
 function toggleNotionMode(){notionMode=notionMode==='page'?'scroll':'page';const b=$('#viewSwitch');if(b)b.textContent=notionMode==='page'?'▤ Page':'☷ Toutes';if(window.currentNotion)notions(window.currentNotion)}
