@@ -12,6 +12,7 @@
 :root[data-theme="dark"]{--bg:#131f24;--fg:#e8eef0;--card:#202f36;--bd:#37464f;--ok:#1d3a14;--ko:#4a1f22}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--fg);font-family:'Noto Sans JP',system-ui,sans-serif;max-width:640px;margin:auto;min-height:100vh;padding:76px 12px 12px}
+body.landing{padding-top:12px}body.landing #stickybar{display:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-bottom:4px solid var(--bd);background:var(--card);border-radius:16px;padding:12px 18px;font-weight:700;transition:transform .1s}
 button:active{transform:translateY(2px);border-bottom-width:2px}
@@ -38,14 +39,14 @@ input{width:100%;padding:12px;border-radius:14px;border:2px solid var(--bd);back
 .tag{font-size:12px;opacity:.7}h2{margin:.3em 0}
 button:disabled{opacity:.5}
 .mode{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:20px;font-size:18px}.kj{font-size:46px;color:var(--g);font-weight:700;line-height:1.2}
-.look{display:inline-block;position:relative;perspective:500px}.look img{display:block}
+.landing-hero{text-align:center;margin:10px auto 22px;display:flex;flex-direction:column;align-items:center;gap:8px}.landing-hero img{height:118px;width:auto;object-fit:contain}.landing-hero h1{font-size:clamp(30px,7vw,42px);line-height:1.2;margin:4px 0;font-weight:800}.landing-hero p{font-size:19px;margin:0}.look{display:inline-block;position:relative;perspective:500px}.look img{display:block}
 .qm{position:absolute;top:-6px;font-weight:700;font-size:26px;color:var(--b);opacity:0}.q1{left:-26px}.q2{right:-26px}
 .vr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--bd);cursor:pointer}.vr input{width:22px;height:22px;padding:0;flex:none}.vk{font-size:24px;min-width:3.2em}.vm{flex:1;line-height:1.3}.cw{font-size:9px;letter-spacing:1px;color:var(--y)}
 #vl{max-height:46vh;overflow:auto}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row button.on{background:var(--g);color:#fff}
 .fc{text-align:center;min-height:200px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}.kb{font-weight:700;line-height:1.3}.row2{display:flex;gap:8px}.row2 .go{margin-top:0}.ko2{background:var(--r);border-color:#c33}
 #stickybar{position:fixed;z-index:20;top:0;left:50%;transform:translateX(-50%);width:min(640px,100%);height:60px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:var(--bg);border-bottom:2px solid var(--bd);display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:8px}#stickybar .brand{text-align:center;font-weight:800;font-size:19px;letter-spacing:.3px}#stickybar .mascot{text-align:right}#stickybar img{height:36px;width:auto;vertical-align:middle}#stickybar button{padding:7px 10px;border-radius:12px;font-size:12px;white-space:nowrap}.mystery-card{position:relative;touch-action:pan-y;overflow:hidden;transition:transform .22s ease,opacity .22s ease}.mystery-card.dragging{transition:none}.mystery-card .edge{position:absolute;top:0;bottom:0;width:18%;z-index:2;cursor:pointer;opacity:0;transition:opacity .15s;background:linear-gradient(90deg,#0002,transparent)}.mystery-card .edge.left{left:0}.mystery-card .edge.right{right:0;transform:scaleX(-1)}.mystery-card:hover .edge{opacity:1}.mystery-card .edge:hover{background:linear-gradient(90deg,#0004,transparent)}.mystery-card .face{position:relative;z-index:1;pointer-events:none}.mystery-card .edge{pointer-events:auto}
 </style></head><body>
-<div id="stickybar"><div class="mascot"><img src="./mascot.png" alt="Mascotte Nihongoi" style="height:36px;width:36px;object-fit:contain;"></div><div class="brand">Nihongoi</div><div style="text-align:right"><button id="viewSwitch" onclick="toggleNotionMode()">☷ Toutes</button></div></div><div id="app"></div><div id="m"></div>
+<div id="stickybar"><div class="mascot"><img src="mascot.png" alt="Mascotte Nihongoi"></div><div class="brand">Nihongoi</div><div style="text-align:right"><button id="viewSwitch" onclick="toggleNotionMode()">☷ Toutes</button></div></div><div id="app"></div><div id="m"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -85,13 +86,14 @@ function pick(){const i=document.createElement('input');i.type='file';i.accept='
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dropFiles(e.dataTransfer.files)});
 // ---------- home
 const MC='mascot.webp';const mc=h=>`<img src="${MC}" alt="" style="height:${h}px;width:auto;vertical-align:middle">`;
+function landingLayout(on){document.body.classList.toggle('landing',!!on);const bar=$('#stickybar');if(bar)bar.style.display=on?'none':'grid'}
 function head(){return`<div class="hd"><span></span><span><button class="x" onclick="MODE=null;home()">⌂</button> 🔥${P.streak} · ⚡${P.xp}</span></div>`}
 function toggleNotionMode(){notionMode=notionMode==='page'?'scroll':'page';const b=$('#viewSwitch');if(b)b.textContent=notionMode==='page'?'▤ Page':'☷ Toutes';if(window.currentNotion)notions(window.currentNotion)}
 function delImp(){modal(`<h2>Supprimer l’import ?</h2><p>${items.length} points sont actuellement importés.</p><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.cur=0;save();closeM();home()">Supprimer les points (garder XP et série)</button><button class="go" style="background:var(--r);border-color:#c33" onclick="items=[];P.crowns={};P.names={};P.xp=0;P.streak=0;P.cur=0;P.last='';save();closeM();home()">Tout supprimer (points + progression)</button><button class="go" style="background:var(--b);border-color:#1899d6" onclick="closeM()">Annuler</button>`)}
 function foot(){return`<div class="c"><button class="sec" style="width:100%" onclick="mysterySetup()">🃏 Cartes mystère (plusieurs leçons)</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px"><button onclick="pick()">📥 Importer</button><button onclick="expX()">📤 Excel</button><button onclick="expP()">💾 Progression</button><button onclick="delImp()" style="color:var(--r)">🗑️ Supprimer l’import</button></div>`}
-function home(){window.currentNotion=null;closeNp();if(!MODE)return modeScreen();if(MODE=='v')return vhome();document.onkeydown=e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)};
- const ls=lessons();if(!ls.length){app.innerHTML=head()+`<div class="c" style="text-align:center">${look(150)}<h2>Importe ton fichier Excel</h2><p class="sub">.xlsx ou .csv, ou glisse-le ici.</p><button class="go" onclick="pick()">Choisir un fichier</button></div>`;return}
- P.cur=Math.max(0,Math.min(P.cur,ls.length-1));const l=ls[P.cur],m=mast(l);
+function home(){window.currentNotion=null;closeNp();if(!MODE)return modeScreen();if(MODE=='v'){landingLayout(false);return vhome()}document.onkeydown=e=>{if(e.key=='ArrowRight')go(1);if(e.key=='ArrowLeft')go(-1)};
+ const ls=lessons();if(!ls.length){landingLayout(true);app.innerHTML=head()+`<div class="c" style="text-align:center;padding:26px 20px"><div class="landing-hero">${mc(118)}<h1>Importe ton fichier Excel</h1><p class="sub">.xlsx ou .csv, ou glisse-le ici.</p>${mc(118)}</div><button class="go" onclick="pick()">Choisir un fichier</button></div>`;return}
+ landingLayout(false);P.cur=Math.max(0,Math.min(P.cur,ls.length-1));const l=ls[P.cur],m=mast(l);
  app.innerHTML=head()+`<div class="nav"><button onclick="go(-1)">‹</button><div class="c card" id="card"><div class="hd"><span class="tag">Leçon ${l.n} / ${ls.length}</span><span>${done(l)?'🏆 maîtrisée':m>0?'⏳ en cours':''}</span></div>
  <div class="big">${esc(l.name)} <button class="x" onclick="ren(${l.n})">✏️</button></div><p class="sub">${l.pts.length} points · ${l.lv.join(' · ')||'—'}</p>
  <div class="gauge"><b style="width:${m*100}%"></b></div><p class="tag">Maîtrise ${Math.round(m*100)} %</p>
@@ -177,7 +179,7 @@ const look=h=>`<div class="look">${mc(h)}<span class="qm q1">?</span><span class
 const h2=s=>nrm(s).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const sz=t=>String(t).length<=4?56:String(t).length<=8?40:26;
 function dropFiles(fs){fs=[...fs];if(MODE=='v')readVocab(fs);else if(fs[0])readFile(fs[0])}
-function modeScreen(){app.innerHTML=`<div class="hd"><span></span><span>🔥${P.streak} · ⚡${P.xp}</span></div><div style="text-align:center">${mc(130)}<h2>Qu’est-ce qu’on révise ?</h2></div>
+function modeScreen(){landingLayout(true);app.innerHTML=`<div class="hd"><span></span><span>🔥${P.streak} · ⚡${P.xp}</span></div><div class="landing-hero">${mc(118)}<h1>Qu’est-ce qu’on révise ?</h1>${mc(118)}</div>
 <button class="c mode" onclick="MODE='g';home()"><span class="kj">文法</span><b>Grammaire</b><span class="sub">${items.length?items.length+' points · '+lessons().length+' leçon(s)':'Aucun fichier importé'}</span></button>
 <button class="c mode" onclick="MODE='v';home()"><span class="kj">語彙</span><b>Vocabulaire</b><span class="sub">${vocab.length?vocab.length+' mots':'Aucun fichier importé'}</span></button>`}
 function parseV(rows){const nz=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
